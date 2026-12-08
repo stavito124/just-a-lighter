@@ -74,7 +74,7 @@ button{font-family:var(--f);cursor:pointer;border:0}
 #hint{position:absolute;top:150px;left:50%;transform:translateX(-50%);background:rgba(5,5,5,.82);color:var(--w);font-weight:700;font-size:15px;padding:7px 14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #hint b{color:var(--r)}
 
-#prompt{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);background:var(--w);color:var(--k);font-weight:900;font-size:19px;padding:10px 18px 10px 12px;display:flex;align-items:center;gap:12px;box-shadow:5px 5px 0 var(--k);z-index:12;pointer-events:auto;cursor:pointer;white-space:nowrap}
+#prompt{position:fixed;left:50%;top:max(62%,360px);transform:translate(-50%,-50%);background:var(--w);color:var(--k);font-weight:900;font-size:19px;padding:10px 18px 10px 12px;display:flex;align-items:center;gap:12px;box-shadow:5px 5px 0 var(--k);z-index:12;pointer-events:auto;cursor:pointer;white-space:nowrap}
 #prompt .key{background:var(--r);color:var(--w);width:34px;height:34px;display:grid;place-items:center;font-size:18px;font-family:Arial,sans-serif}
 #prompt.off{background:#ddd;color:#555}#prompt.off .key{background:#888}
 
@@ -99,7 +99,7 @@ button{font-family:var(--f);cursor:pointer;border:0}
 #banner.white span{background:var(--w);color:var(--k);box-shadow:10px 10px 0 var(--r)}
 @keyframes bin{from{transform:scale(1.6);opacity:0}}
 
-#phone{position:fixed;top:84px;left:16px;z-index:15;background:var(--w);color:var(--k);display:flex;gap:12px;align-items:center;padding:10px 16px 10px 12px;box-shadow:5px 5px 0 var(--r);transform:translateX(-130%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);max-width:80vw}
+#phone{position:fixed;bottom:170px;left:16px;z-index:15;background:var(--w);color:var(--k);display:flex;gap:12px;align-items:center;padding:10px 16px 10px 12px;box-shadow:5px 5px 0 var(--r);transform:translateX(-130%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);max-width:80vw}
 #phone.on{transform:translateX(0)}
 #phone .pi{width:26px;height:42px;background:var(--k);position:relative;flex:none}
 #phone .pi:after{content:"";position:absolute;inset:4px 3px 8px;background:var(--r)}
@@ -162,7 +162,7 @@ button{font-family:var(--f);cursor:pointer;border:0}
  #tval{font-size:42px}#timer{min-width:120px;padding:4px 14px 8px}
  .day{min-width:120px}
  #toasts{top:228px}
- #phone{top:auto;bottom:210px}
+ #phone{bottom:210px}
  .ibtn{width:38px;height:38px}
 }
 </style>
@@ -665,14 +665,42 @@ function lighterGlints(){
 
 /* ---------- SPEECH BUBBLES ---------- */
 function wrap(text,maxw){const words=text.split(' '),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxw&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
-function bubble(text,x,y,red){
+/* Speech bubbles are laid out each frame so they never cover the HUD, hint, toasts, phone,
+   banner, prompt or dialog, nor each other: each one is pushed down below whatever it hits. */
+const bubQ=[];
+function bubble(text,x,y,red){bubQ.push({text,x,y,red})}
+function uiRects(){
+ const out=[],pad=6,add=el=>{if(!el)return;const r=el.getBoundingClientRect();if(r.width>0&&r.height>0)out.push({x0:r.left-pad,y0:r.top-pad,x1:r.right+pad,y1:r.bottom+pad})};
+ if(!$('hud').classList.contains('hidden')){
+  const top=document.querySelector('#hud .top');let b=0;
+  for(const el of top.querySelectorAll('#hudR>*,#hudC>*,#hudL>*'))b=Math.max(b,el.getBoundingClientRect().bottom);
+  const h=$('hint');if(!h.classList.contains('hidden'))b=Math.max(b,h.getBoundingClientRect().bottom);
+  out.push({x0:0,y0:0,x1:W,y1:b+10});
+ }
+ for(const t of $('toasts').children)if($('toasts').style.visibility!=='hidden')add(t);
+ if(!$('banner').classList.contains('hidden'))add($('btxt'));
+ if($('phone').classList.contains('on'))add($('phone'));
+ if(!$('prompt').classList.contains('hidden'))add($('prompt'));
+ if(!$('dialog').classList.contains('hidden'))add($('dialog'));
+ return out;
+}
+function flushBubbles(){
+ if(!bubQ.length)return;
+ const obs=uiRects(),hit=(a,b)=>a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0;
  const fs=Math.round(clamp(W/62,14,21));ctx.font=`800 ${fs}px ${FONT}`;ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
- const lines=wrap(text,Math.min(W*.4,280)),lw=Math.max(...lines.map(l=>ctx.measureText(l).width));
- const w=lw+26,h=lines.length*fs*1.25+16;let bx=clamp(x-w/2,8,W-w-8),by=clamp(y-h-16,70,H-h-8);
- ctx.fillStyle=C.k;ctx.fillRect(bx+5,by+5,w,h);
- ctx.fillStyle=red?C.r:C.w;ctx.fillRect(bx,by,w,h);
- ctx.beginPath();ctx.moveTo(clamp(x,bx+12,bx+w-12)-8,by+h);ctx.lineTo(clamp(x,bx+12,bx+w-12)+8,by+h);ctx.lineTo(clamp(x,bx+12,bx+w-12),by+h+12);ctx.fill();
- ctx.fillStyle=red?C.w:C.k;lines.forEach((l,i)=>ctx.fillText(l,bx+w/2,by+8+fs*.62+i*fs*1.25));
+ bubQ.sort((a,b)=>a.y-b.y);
+ for(const q of bubQ){
+  const lines=wrap(q.text,Math.min(W*.4,280)),lw=Math.max(...lines.map(l=>ctx.measureText(l).width));
+  const w=lw+26,h=lines.length*fs*1.25+16,bx=clamp(q.x-w/2,8,W-w-8),want=q.y-h-16;let by=Math.max(want,0);
+  for(let n=0;n<20;n++){const r={x0:bx,y0:by,x1:bx+w+5,y1:by+h+17};const o=obs.find(o=>hit(r,o));if(!o)break;by=o.y1+2}
+  if(by+h>H-8)continue; // no free space: skip this frame rather than cover something
+  obs.push({x0:bx-4,y0:by-4,x1:bx+w+9,y1:by+h+19});
+  ctx.fillStyle=C.k;ctx.fillRect(bx+5,by+5,w,h);
+  ctx.fillStyle=q.red?C.r:C.w;ctx.fillRect(bx,by,w,h);
+  if(by-want<40){const tx=clamp(q.x,bx+12,bx+w-12);ctx.beginPath();ctx.moveTo(tx-8,by+h);ctx.lineTo(tx+8,by+h);ctx.lineTo(tx,by+h+12);ctx.fill()}
+  ctx.fillStyle=q.red?C.w:C.k;lines.forEach((l,i)=>ctx.fillText(l,bx+w/2,by+8+fs*.62+i*fs*1.25));
+ }
+ bubQ.length=0;
 }
 
 /* ---------- THE HAND ---------- */
@@ -752,11 +780,12 @@ function render(){
  for(const f of G.friends)if(f.bubble&&f._head&&dep(f.x,f.z)>NEAR+.2)bubble(f.bubble.text,f._head.x,f._head.y,f.bubble.red);
  if(G.idoBubble&&IDO._head)bubble(G.idoBubble,IDO._head.x,IDO._head.y,false);
  drawHand();
+ flushBubbles();
 }
 
 /* ---------- UI helpers ---------- */
 function toast(html,cls){const d=document.createElement('div');d.className='toast '+(cls||'');d.innerHTML=html;$('toasts').appendChild(d);
- const kids=$('toasts').children;if(kids.length>3)kids[0].remove();
+ const kids=$('toasts').children;while(kids.length>2)kids[0].remove();
  setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),300)},2300)}
 let bannerT=null;
 function banner(text,cls,dur){const b=$('banner');b.className=cls||'';$('btxt').textContent=text;const s=$('btxt');s.style.animation='none';void s.offsetWidth;s.style.animation='';
@@ -955,6 +984,7 @@ function update(dt){
  G.clock+=dt;G.st+=dt;
  if(['morning','evening','ending'].includes(G.state))G.play+=dt;
  for(let i=0;i<tasks.length;i++){if(tasks[i].t<=G.clock){const t=tasks.splice(i,1)[0];i--;t.fn()}}
+ $('toasts').style.visibility=G.bannerT>0?'hidden':'';
  if(G.bannerT>0){G.bannerT-=dt;if(G.bannerT<=0)$('banner').classList.add('hidden');else $('banner').classList.remove('hidden')}
  if(G.phoneT>0){G.phoneT-=dt;if(G.phoneT<=0)$('phone').classList.remove('on')}
  if(G.lock>0&&G.lock<90)G.lock-=dt;
