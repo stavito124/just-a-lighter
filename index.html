@@ -797,7 +797,7 @@ const lighterIcon=(fill,stroke)=>`<svg viewBox="0 0 20 44"><rect x="2" y="12" wi
 const candleIcon=lit=>`<svg viewBox="0 0 16 40"><rect x="5" y="16" width="6" height="24" fill="${lit?'#fff':'#666'}"/>${lit?'<path d="M8 1 Q2 9 4 13 Q8 17 12 13 Q14 9 8 1Z" fill="#F02228"/>':''}</svg>`;
 function hudMorning(){
  let sl='';for(let i=0;i<5;i++)sl+=lighterIcon(i<G.taken?C.r:'none',i<G.taken?null:'#666');
- $('hudR').innerHTML=`<div class="chip"><div><small>נקודות "עוד רגע מחזיר"</small><div class="n">${G.score}</div></div></div><div class="chip"><div><small>מציתים שנלקחו</small><div class="n">${G.taken}</div></div><div><small>לא הוחזרו</small><div class="slots">${sl}</div></div></div>`;
+ $('hudR').innerHTML=`<div class="chip"><div><small>מציתים שנלקחו</small><div class="n">${G.taken}</div></div><div><small>לא הוחזרו</small><div class="slots">${sl}</div></div></div>`;
  if(!$('dayc'))$('hudC').innerHTML=`<div class="day"><span class="clk" id="dayc">10:00</span><span class="lbl">בוקר · לוקחים ולא מחזירים</span><div class="sb"><i id="dayb"></i></div></div>`;
 }
 function hudEvening(){
@@ -917,7 +917,7 @@ function useLighter(){
  after(1.25,()=>{
   const s=f.spot;G.lighters.push({x:s.x,y:s.y,z:s.z,cx:s.cx,cz:s.cz,v:f.i,owner:f.i,picked:false,ang:(Math.random()-.5)*.5});
   G.taken++;G.score+=100;f.gave=true;SFX.coin();
-  toast(`השארת את המצית של ${f.name} ${s.name}`+`<small>+100 נקודות "עוד רגע מחזיר"</small>`);
+  toast(`השארת את המצית של ${f.name} ${s.name}`);
   hudMorning();
  });
  after(1.45,()=>{G.lock=0;if(G.taken>=5){G.lock=99;after(.9,()=>banner('5 מציתים. 0 הוחזרו. יום מוצלח.','red',2));after(3.1,endMorning)}
