@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>#זה_עלייך — JUST A LIGHTER</title>
+<title>#זה_עליך — JUST A LIGHTER</title>
 <meta name="claude:search" content="A short first-person browser game in Hebrew about personal responsibility: you borrow lighters from friends in the morning and never return them, then in the evening race a 60-second timer to light five birthday candles before the guest arrives. Flat black, red and white geometric style with a big graphic hand in the foreground; look around the room 360 degrees with the mouse or by dragging, plus keyboard and touch controls. Casual narrative game that always ends in failure.">
 <style>
 /* Levit 1950 (Hagilda) is used only if installed on the viewing computer: local(), never embedded (print/desktop licence). */
@@ -127,9 +127,7 @@ button{font-family:var(--f);cursor:pointer;border:0}
 #end .tag{font-size:clamp(64px,15vw,230px);color:var(--w);position:relative;opacity:0}
 #end.go .tag{animation:slam .55s cubic-bezier(.2,1.5,.35,1) .2s forwards}
 @keyframes slam{0%{opacity:0;transform:scale(2.6)}100%{opacity:1;transform:scale(1)}}
-#end .rb{width:0;height:14px;background:var(--r);margin:18px auto 22px}
-#end.go .rb{animation:grow .5s .8s forwards}
-@keyframes grow{to{width:min(420px,60vw)}}
+#end .tag{margin-bottom:.28em}
 #end .s1{font-size:clamp(20px,2.6vw,32px);font-weight:800;opacity:0}
 #end .st{margin-top:14px;color:#9a9a9a;font-size:15px;font-weight:700;opacity:0}
 #end .again{margin-top:36px;background:transparent;color:var(--w);border:3px solid var(--w);font-weight:900;font-size:17px;padding:10px 26px;opacity:0}
@@ -190,7 +188,7 @@ button{font-family:var(--f);cursor:pointer;border:0}
  <div class="hand" id="tHand"></div>
  <div class="txt">
   <div class="eyebrow">JUST A LIGHTER</div>
-  <div class="tag"><span class="h">#</span>זה_עלייך</div>
+  <div class="tag"><span class="h">#</span>זה_עליך</div>
   <span class="bar"></span>
   <div class="sub">זה רק מצית. מה כבר יכול לקרות?</div>
   <button class="btn" id="bStart">התחל משחק</button>
@@ -213,8 +211,7 @@ button{font-family:var(--f);cursor:pointer;border:0}
 
 <div id="end" class="hidden">
  <div class="ghost" id="eHand"></div>
- <div class="tag"><span class="h">#</span>זה_עלייך</div>
- <div class="rb"></div>
+ <div class="tag"><span class="h">#</span>זה_עליך</div>
  <div class="s1">פעם הבאה, תחזיר את המצית.</div>
  <div class="st" id="eStats"></div>
  <button class="again" id="bAgain">נסה שוב</button>
@@ -229,7 +226,7 @@ button{font-family:var(--f);cursor:pointer;border:0}
 <script>
 "use strict";
 /* =========================================================
-   #זה_עלייך — JUST A LIGHTER
+   #זה_עליך — JUST A LIGHTER
    ========================================================= */
 const C={k:'#050505',r:'#F02228',w:'#FFFFFF',g:'#888888'};
 const FONT='"Levit","Heebo","Rubik","Assistant","Arial Hebrew","Noto Sans Hebrew","Segoe UI",Arial,sans-serif';
